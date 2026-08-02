@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDM Calculator — Bet Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== IDENTITY GATE — shown once per browser, on first visit ===== -->
+<div class="identity-gate" id="identityGate">
+  <div class="gate-frame">
+    <nav class="gate-nav">
+      <div class="gate-nav-links">
+        <span>Track</span>
+        <span>Compare</span>
+        <span>Stats</span>
+      </div>
+      <div class="gate-identity">
+        <span class="gate-identity-word">KDM CALCULATOR</span>
+        <div class="gate-identity-mark">K</div>
+      </div>
+    </nav>
+
+    <div class="gate-left">
+      <div class="gate-eyebrow">Private · No password · Just a name</div>
+      <h1 class="gate-headline">
+        <span class="line1">KNOW YOUR</span>
+        <span class="line2">NUMBERS</span>
+      </h1>
+      <p class="gate-sub">
+        This is the name your picks get logged under — and the name your
+        friend types in to look up yours. Keep that in mind when you choose it:
+        there's no password behind it, just the name.
+      </p>
+
+      <div class="gate-form">
+        <div class="field">
+          <label for="gateNameInput">Your name</label>
+          <input type="text" id="gateNameInput" placeholder="e.g. Alex" maxlength="24" autocomplete="off">
+        </div>
+        <button class="gate-cta" id="gateSaveBtn">
+          Start tracking
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="gate-note">
+        Setting up on two phones? Each of you opens this same link on your
+        own device and enters your own name. You'll each log your own bets,
+        and can look up each other's any time.
+      </div>
+    </div>
+
+    <div class="gate-right">
+      <div class="gate-social">
+        <a href="#" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.5V8L10.5 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></a>
+        <div class="gate-social-rule"></div>
+        <a href="#" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12L6 6L9 9L14 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+
+      <div class="gate-ticker" aria-hidden="true">
+        <div class="gate-ticker-row"><span class="label">NFL · Chiefs -2.5</span><span class="value up">+$45</span></div>
+        <div class="gate-ticker-row"><span class="label">UFC · KO by rd 2</span><span class="value up">+$120</span></div>
+        <div class="gate-ticker-row"><span class="label">NBA · Over 224.5</span><span class="value down">−$25</span></div>
+        <div class="gate-ticker-row"><span class="label">MLB · ML underdog</span><span class="value up">+$18</span></div>
+        <div class="gate-ticker-row"><span class="label">NHL · Puck line</span><span class="value down">−$10</span></div>
+      </div>
+
+      <div class="gate-page-dial">
+        <span class="current">01</span> / 05
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="welcome-overlay" id="welcomeOverlay">
+  <div class="welcome-content">
+    <div class="welcome-mark">K</div>
+    <p class="welcome-lead" id="welcomeLead">Welcome to your ledger</p>
+    <h1 class="welcome-name" id="welcomeName">—</h1>
+    <div class="welcome-rule" id="welcomeRule"></div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div class="brand-text">
+        <span class="t1">KDM Calculator</span>
+        <span class="t2">Personal Bet Tracker</span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="sync-status" id="syncStatus" style="display:none;">
+        <span class="sync-dot"></span>Syncing…
+      </span>
+      <div class="identity-badge">
+        <span>You're <span class="who" id="whoAmI">—</span></span>
+        <button id="changeNameBtn" type="button" title="Fix your name if it's wrong">Not you?</button>
+      </div>
+      <button class="btn btn-ghost btn-small" id="viewOtherBtn" type="button">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 6.5S3 2 6.5 2s5.5 4.5 5.5 4.5-2 4.5-5.5 4.5S1 6.5 1 6.5Z" stroke="currentColor" stroke-width="1.3"/><circle cx="6.5" cy="6.5" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg>
+        View someone else
+      </button>
+      <button class="btn btn-ghost btn-small" id="openReportBtn" type="button">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 11V7M6.5 11V2M11 11V5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Stats
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="read-only-banner" id="readOnlyBanner" style="display:none;">
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 4.5V8M7.5 10.5H7.51" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+  <span>You're looking at <strong id="viewingLabel">—</strong> — view only, you can't edit or add bets here.</span>
+  <button class="btn btn-ghost btn-small" id="backToMineBtn" type="button">Back to my ledger</button>
+</div>
+
+<section class="summary">
+  <div class="summary-frame">
+    <div class="summary-cell">
+      <div class="summary-label">Total Staked</div>
+      <div class="summary-value num" id="statStaked">$0</div>
+      <div class="summary-sub" id="statCount">0 entries logged</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Net Profit</div>
+      <div class="summary-value num" id="statNet">$0</div>
+      <div class="summary-sub" id="statRoi">0% ROI</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Win Rate</div>
+      <div class="summary-value num" id="statWinRate">0%</div>
+      <div class="summary-sub" id="statRecord">0W – 0L – 0P</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Pending</div>
+      <div class="summary-value num" id="statPending">0</div>
+      <div class="summary-sub" id="statPendingAmt">$0 at risk</div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div id="ledgerView">
+    <div class="section-head">
+      <div class="section-title">
+        <span>Recent Entries</span>
+        <span class="eyebrow" id="weekLabel">Week of —</span>
+      </div>
+      <button class="btn btn-primary" id="openAddBtn">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1V14M1 7.5H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Add entry
+      </button>
+    </div>
+
+    <div class="filter-bar">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="win">Wins</button>
+      <button class="chip" data-filter="loss">Losses</button>
+      <button class="chip" data-filter="pending">Pending</button>
+      <button class="chip" data-filter="push">Push</button>
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M13 13L10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" placeholder="Search team or pick…" aria-label="Search entries">
+      </div>
+    </div>
+
+    <div class="entry-list" id="entryList"></div>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <svg class="icon" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect x="5" y="6" width="20" height="18" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M9 12H21M9 16H21M9 20H16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <h3 id="emptyTitle">No entries yet</h3>
+      <p id="emptyText">Add your first bet and it'll show up here, saved automatically to the shared ledger.</p>
+    </div>
+
+    <div style="display:flex; justify-content:center; gap:14px; margin-top:30px;">
+      <button class="btn btn-ghost" id="exportBtn">Export backup (.json)</button>
+      <button class="btn btn-ghost" id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none;">
+    </div>
+  </div>
+
+  <div id="reportView" style="display:none;">
+    <div class="section-head">
+      <div class="section-title">
+        <span>Stats by Sport</span>
+        <span class="eyebrow" id="reportForLabel">—</span>
+      </div>
+      <button class="btn btn-ghost btn-small" id="closeReportBtn" type="button">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2L4 6.5L8 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to entries
+      </button>
+    </div>
+
+    <div class="summary summary-nested">
+      <div class="summary-frame">
+        <div class="summary-cell">
+          <div class="summary-label">Best Sport</div>
+          <div class="summary-value" id="repBestSport">—</div>
+          <div class="summary-sub" id="repBestSportSub">Not enough data yet</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Toughest Sport</div>
+          <div class="summary-value" id="repWorstSport">—</div>
+          <div class="summary-sub" id="repWorstSportSub">Not enough data yet</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Highest Hit Rate</div>
+          <div class="summary-value" id="repBestHitRate">—</div>
+          <div class="summary-sub" id="repBestHitRateSub">—</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Most Active</div>
+          <div class="summary-value" id="repMostActive">—</div>
+          <div class="summary-sub" id="repMostActiveSub">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sportBreakdown"></div>
+
+    <div class="report-empty" id="reportEmptyState" style="display:none;">
+      <svg class="icon" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 22V13M13 22V6M21 22V16M25 22H5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>No settled bets yet</h3>
+      <p>Once you've got some wins and losses logged, this page will break them down by sport so you can see what's actually working.</p>
+    </div>
+
+    <div id="profitTrendSection" style="display:none;">
+      <div class="trend-head">
+        <span class="trend-title">Profit Over Time</span>
+        <span class="trend-sub" id="trendSub">—</span>
+      </div>
+      <div class="trend-chart" id="trendChart"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>KDM Calculator — saves automatically, shared between you and whoever you're tracking with.</span>
+  <span>If keeping track of this ever stops feeling useful, <a href="https://www.ncpgambling.org/" target="_blank" rel="noopener">it's worth talking to someone</a>.</span>
+</footer>
+
+<!-- ===== ADD/EDIT MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add entry</h2>
+      <button class="modal-close" id="modalClose" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="bet-type-toggle" role="group" aria-label="Bet type">
+        <button type="button" class="active" data-type="single" id="typeSingleBtn">Single bet</button>
+        <button type="button" data-type="parlay" id="typeParlayBtn">Parlay</button>
+      </div>
+
+      <!-- ===== SINGLE-BET FIELDS ===== -->
+      <div id="singleFields">
+        <div class="form-row">
+          <div class="field">
+            <label for="fLeague">League</label>
+            <select id="fLeague">
+              <option value="Football">Football</option>
+              <option value="Basketball">Basketball</option>
+              <option value="Baseball">Baseball</option>
+              <option value="Hockey">Hockey</option>
+              <option value="UFC">UFC</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDate">Date</label>
+            <input type="date" id="fDate">
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="field">
+            <label for="fMatchup">Matchup</label>
+            <input type="text" id="fMatchup" placeholder="e.g. Chiefs @ Bills">
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="field">
+            <label for="fPick">The pick</label>
+            <input type="text" id="fPick" placeholder="e.g. Bills -2.5, or Chiefs ML, or Over 47.5">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="fStake">Stake ($)</label>
+            <input type="number" id="fStake" placeholder="25" min="0" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="fOdds">Odds</label>
+            <input type="text" id="fOdds" placeholder="-110" inputmode="text">
+            <div class="odds-format-toggle">
+              <button type="button" class="active" data-fmt="american">American</button>
+              <button type="button" data-fmt="decimal">Decimal</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="field">
+            <label>Result</label>
+            <div class="status-picker">
+              <button type="button" data-s="pending" class="active">Pending</button>
+              <button type="button" data-s="win">Win</button>
+              <button type="button" data-s="loss">Loss</button>
+              <button type="button" data-s="push">Push</button>
+            </div>
+            <div class="field-hint" id="payoutPreview">Potential payout: $0.00 — profit of $0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PARLAY FIELDS ===== -->
+      <div id="parlayFields" style="display:none;">
+        <div class="form-row">
+          <div class="field">
+            <label for="fParlayDate">Date</label>
+            <input type="date" id="fParlayDate">
+          </div>
+          <div class="field">
+            <label for="fParlayStake">Stake ($)</label>
+            <input type="number" id="fParlayStake" placeholder="25" min="0" step="0.01" inputmode="decimal">
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label>Legs — every leg has to hit for the parlay to win</label>
+        </div>
+
+        <div id="legsList"></div>
+
+        <button type="button" class="btn btn-ghost btn-small" id="addLegBtn" style="margin-bottom:18px;">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1V11M1 6H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Add another leg
+        </button>
+
+        <div class="parlay-summary" id="parlaySummary">
+          <div class="parlay-summary-row">
+            <span class="ps-label">Combined odds</span>
+            <span class="ps-value" id="parlayCombinedOdds">—</span>
+          </div>
+          <div class="parlay-summary-row">
+            <span class="ps-label">Potential payout</span>
+            <span class="ps-value" id="parlayPotentialPayout">$0.00</span>
+          </div>
+        </div>
+
+        <div class="form-row single">
+          <div class="field">
+            <label>Overall result</label>
+            <div class="status-picker parlay-status-picker" id="parlayStatusPicker">
+              <button type="button" data-s="pending" class="active">Pending</button>
+              <button type="button" data-s="win">Won</button>
+              <button type="button" data-s="loss">Lost</button>
+              <button type="button" data-s="push">Push</button>
+            </div>
+            <div class="field-hint">Marking any single leg as Lost automatically marks the whole parlay Lost — that's how parlays actually work.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-error" id="modalError">Fill in the matchup, stake, and odds before saving.</div>
+
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn">Save entry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIEW-SWITCHER MODAL ===== -->
+<div class="modal-overlay" id="switcherOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="switcherTitle" style="max-width:420px;">
+    <div class="modal-head">
+      <h2 id="switcherTitle">Look up a ledger</h2>
+      <button class="modal-close" id="switcherClose" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="switcherInput">Name</label>
+        <input type="text" id="switcherInput" placeholder="e.g. Jordan" maxlength="24" autocomplete="off">
+        <div class="field-hint">Type the exact name they set up with. Names aren't case-sensitive.</div>
+      </div>
+      <div class="modal-error" id="switcherError">Type a name to look up.</div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="switcherCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="switcherGoBtn">View ledger</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastText">Saved</span></div>
+
+<!-- ===== FIREBASE (shared storage) ===== -->
+<!-- See README.md — "Setting up your shared database" for how to get these values. -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
